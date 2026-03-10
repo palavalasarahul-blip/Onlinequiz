@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Web Development Quiz Platform - Test your knowledge across all years">
+<title>WebQuiz — Web Development Assessment Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --success: #10b981;
+    --error: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --glow: 0 0 30px rgba(0,212,255,0.15);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND GRID ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: flex; }
+
+  /* ══════════════════════════════════════
+     LOGIN / REGISTER PAGES
+  ══════════════════════════════════════ */
+  #loginPage, #registerPage {
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .auth-container {
+    width: 100%;
+    max-width: 480px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .auth-logo .logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    font-size: 32px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 40px rgba(0,212,255,0.3);
+  }
+
+  .auth-logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .auth-logo p {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    box-shadow: var(--glow), 0 25px 50px rgba(0,0,0,0.5);
+  }
+
+  .auth-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+   /* -webkit-appearance: none;*/
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  .form-group input.error { border-color: var(--error); }
+  .form-group select option { background: var(--surface2); }
+
+  .field-error {
+    font-size: 0.78rem;
+    color: var(--error);
+    margin-top: 6px;
+    display: none;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    border: none;
+    border-radius: 10px;
+    color: #0a0e1a;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,212,255,0.35);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 12px;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 0.88rem;
+    color: var(--text3);
+  }
+
+  .auth-switch a {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* ══════════════════════════════════════
+     DASHBOARD
+  ══════════════════════════════════════ */
+  #dashboardPage {
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    width: 100%;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .dash-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px 8px 8px;
+  }
+
+  .user-avatar {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.9rem; color: #fff;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .user-info { line-height: 1.3; }
+  .user-name { font-size: 0.88rem; font-weight: 700; }
+  .user-roll { font-size: 0.75rem; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .btn-logout {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: color 0.2s;
+    margin-left: 4px;
+  }
+
+  .btn-logout:hover { color: var(--error); }
+
+  .dash-hero {
+    max-width: 900px;
+    margin: 0 auto 40px;
+    width: 100%;
+    background: linear-gradient(135deg, #0d1f3a, #12183a);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .dash-hero::before {
+    content: '</>';
+    position: absolute;
+    right: 30px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 6rem;
+    color: rgba(0,212,255,0.06);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .dash-hero h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .dash-hero p { color: var(--text2); max-width: 500px; line-height: 1.7; }
+
+  .dash-stats {
+    display: flex;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    width: 100%;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label { font-size: 0.8rem; color: var(--text3); margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  .year-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .year-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px 24px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .year-card:nth-child(1) { animation-delay: 0.2s; --yc: #00d4ff; }
+  .year-card:nth-child(2) { animation-delay: 0.25s; --yc: #7c3aed; }
+  .year-card:nth-child(3) { animation-delay: 0.3s; --yc: #f59e0b; }
+  .year-card:nth-child(4) { animation-delay: 0.35s; --yc: #10b981; }
+
+  .year-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--yc);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .year-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--yc);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+  }
+
+  .year-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--yc) 15%, transparent);
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--yc);
+    margin-bottom: 14px;
+  }
+
+  .year-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .year-card p {
+    font-size: 0.8rem;
+    color: var(--text3);
+    line-height: 1.5;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .year-card .q-count {
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--yc);
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ══════════════════════════════════════
+     QUIZ PAGE
+  ══════════════════════════════════════ */
+  #quizPage {
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 24px 20px;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 760px;
+    margin: 0 auto 28px;
+    width: 100%;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .quiz-meta { display: flex; flex-direction: column; gap: 2px; }
+  .quiz-year-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .quiz-co-label { font-size: 0.75rem; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .quiz-timer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .quiz-timer.warning { color: var(--error); border-color: var(--error); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  .progress-bar-wrap {
+    max-width: 760px;
+    margin: 0 auto 28px;
+    width: 100%;
+    animation: fadeUp 0.4s 0.05s ease both;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text3);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .question-card {
+    max-width: 760px;
+    margin: 0 auto;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    animation: fadeUp 0.35s ease both;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+
+  .question-num {
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: translateX(4px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text2);
+    transition: background 0.15s, color 0.15s;
+    margin-top: 1px;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    color: #0a0e1a;
+  }
+
+  .quiz-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quiz-actions-left  { display: flex; gap: 12px; align-items: center; }
+  .quiz-actions-right { display: flex; gap: 12px; align-items: center; }
+
+  .btn-next, .btn-submit {
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    color: #0a0e1a;
+  }
+
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,255,0.35); }
+
+  .btn-submit {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: #fff;
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,0.35); }
+
+  .btn-prev {
+    padding: 13px 22px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-prev:hover:not(:disabled) { border-color: var(--accent2); color: var(--accent2); background: rgba(124,58,237,0.06); }
+  .btn-prev:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-skip {
+    padding: 13px 18px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text3);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-skip:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  @media (max-width: 480px) {
+    .quiz-actions { flex-wrap: wrap; }
+    .quiz-actions-left, .quiz-actions-right { width: 100%; justify-content: space-between; }
+  }
+
+  /* ══════════════════════════════════════
+     RESULTS PAGE
+  ══════════════════════════════════════ */
+  #resultsPage {
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 30px 20px;
+    align-items: center;
+  }
+
+  .results-wrap { max-width: 800px; width: 100%; }
+
+  .results-hero {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .score-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg {
+    position: absolute;
+    top: 0; left: 0;
+    transform: rotate(-90deg);
+  }
+
+  .score-ring .score-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .score-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+  }
+
+  .score-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .results-hero h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .results-hero p { color: var(--text2); }
+
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .rs-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .rs-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .rs-num.correct { color: var(--success); }
+  .rs-num.wrong   { color: var(--error); }
+  .rs-num.skip    { color: var(--accent3); }
+  .rs-num.total   { color: var(--accent); }
+  .rs-lbl { font-size: 0.75rem; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .review-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .review-list { display: flex; flex-direction: column; gap: 14px; animation: fadeUp 0.5s 0.2s ease both; }
+
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 4px solid var(--border);
+  }
+
+  .review-item.correct-ans { border-left-color: var(--success); }
+  .review-item.wrong-ans   { border-left-color: var(--error); }
+  .review-item.skipped-ans { border-left-color: var(--accent3); }
+
+  .ri-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .ri-status {
+    flex-shrink: 0;
+    font-size: 1rem;
+    margin-top: 2px;
+  }
+
+  .ri-q {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .ri-answers { display: flex; flex-direction: column; gap: 6px; padding-left: 32px; }
+
+  .ri-answer {
+    font-size: 0.82rem;
+    font-family: 'DM Mono', monospace;
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .ri-answer.selected-wrong { background: rgba(239,68,68,0.1); color: var(--error); }
+  .ri-answer.correct-answer { background: rgba(16,185,129,0.1); color: var(--success); }
+  .ri-answer.selected-correct { background: rgba(16,185,129,0.15); color: var(--success); }
+
+  .results-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 36px;
+    justify-content: center;
+    animation: fadeUp 0.5s 0.25s ease both;
+  }
+
+  .btn-retake {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    border: none;
+    border-radius: 10px;
+    color: #0a0e1a;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-retake:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,255,0.35); }
+
+  .btn-home {
+    padding: 14px 32px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text2);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-home:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Grade badge ── */
+  .grade-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .grade-A { background: rgba(16,185,129,0.15); color: var(--success); }
+  .grade-B { background: rgba(0,212,255,0.15);  color: var(--accent); }
+  .grade-C { background: rgba(245,158,11,0.15); color: var(--accent3); }
+  .grade-D { background: rgba(239,68,68,0.15);  color: var(--error); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .auth-card { padding: 28px 20px; }
+    .question-card { padding: 22px 18px; }
+    .results-stats { grid-template-columns: repeat(2, 1fr); }
+    .dash-stats { flex-direction: column; }
+    .dash-hero { padding: 26px; }
+    .quiz-topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div id="loginPage" class="page active">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-icon">⚡</div>
+      <h1>WebQuiz</h1>
+      <p>// web development assessment</p>
+    </div>
+    <div class="auth-card">
+      <h2>Sign In</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="loginName" placeholder="Enter your full name">
+        <div class="field-error" id="loginNameErr">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label>Roll Number</label>
+        <input type="text" id="loginRoll" placeholder="e.g. 2520090016" maxlength="10">
+        <div class="field-error" id="loginRollErr">Roll number must be 10 digits</div>
+      </div>
+      <div class="form-group">
+        <label>Academic Year</label>
+        <select id="loginYear">
+          <option value="">— Select your year —</option>
+          <option value="1">1st Year — Internet, HTML & CSS Basics</option>
+          <option value="2">2nd Year — Forms, Semantic & CSS Layouts</option>
+          <option value="3">3rd Year — JavaScript Programming</option>
+          <option value="4">4th Year — DOM, APIs & Deployment</option>
+        </select>
+        <div class="field-error" id="loginYearErr">Please select your year</div>
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Start Quiz →</button>
+      <button class="btn-secondary" onclick="showPage('registerPage')">Register New Account</button>
+    </div>
+    <div class="auth-switch">Don't have an account? <a onclick="showPage('registerPage')">Register here</a></div>
+  </div>
+</div>
+
+<!-- ══ REGISTER PAGE ══ -->
+<div id="registerPage" class="page">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-icon">⚡</div>
+      <h1>WebQuiz</h1>
+      <p>// create your account</p>
+    </div>
+    <div class="auth-card">
+      <h2>Register</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Enter your full name">
+        <div class="field-error" id="regNameErr">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label>Roll Number</label>
+        <input type="text" id="regRoll" placeholder="e.g. 2520090016" maxlength="10">
+        <div class="field-error" id="regRollErr">Roll number must be 10 digits (numbers only)</div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="student@college.edu">
+        <div class="field-error" id="regEmailErr">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="regDept">
+          <option value="">— Select department —</option>
+          <option>Computer Science & Engineering</option>
+          <option>Information Technology</option>
+          <option>Electronics & Communication</option>
+          <option>Mechanical Engineering</option>
+          <option>Other</option>
+        </select>
+        <div class="field-error" id="regDeptErr">Please select your department</div>
+      </div>
+      <button class="btn-primary" onclick="handleRegister()">Create Account →</button>
+      <button class="btn-secondary" onclick="showPage('loginPage')">← Back to Login</button>
+    </div>
+    <div class="auth-switch">Already registered? <a onclick="showPage('loginPage')">Sign in here</a></div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD PAGE ══ -->
+<div id="dashboardPage" class="page">
+  <div class="dash-header">
+    <div class="dash-logo">⚡ WebQuiz</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="user-badge">
+        <div class="user-avatar" id="dashAvatar">S</div>
+        <div class="user-info">
+          <div class="user-name" id="dashName">Student</div>
+          <div class="user-roll" id="dashRoll">0000000000</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">⎋ Logout</button>
+    </div>
+  </div>
+
+  <div class="dash-hero" style="max-width:900px;margin:0 auto 40px;width:100%">
+    <h2>Welcome back, <span id="heroName" style="color:var(--accent)">Student</span> 👋</h2>
+    <p>Choose your academic year below to begin your web development assessment. Each quiz tests your understanding of the course syllabus with 20+ questions per year.</p>
+  </div>
+
+  <div class="dash-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="statTaken">0</div>
+      <div class="stat-label">QUIZZES TAKEN</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statBest">—</div>
+      <div class="stat-label">BEST SCORE</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4</div>
+      <div class="stat-label">TOTAL YEARS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">80+</div>
+      <div class="stat-label">TOTAL QUESTIONS</div>
+    </div>
+  </div>
+
+  <div class="year-grid" style="max-width:900px;margin:0 auto;width:100%">
+    <div class="year-card" onclick="startQuiz(1)">
+      <div class="year-badge">1</div>
+      <h3>1st Year</h3>
+      <p>CO1 · Internet Fundamentals, HTML & Introductory CSS</p>
+      <div class="q-count">20 questions · 20 min</div>
+    </div>
+    <div class="year-card" onclick="startQuiz(2)">
+      <div class="year-badge">2</div>
+      <h3>2nd Year</h3>
+      <p>CO2 · HTML Forms, Semantic Tags & CSS Layouts</p>
+      <div class="q-count">20 questions · 20 min</div>
+    </div>
+    <div class="year-card" onclick="startQuiz(3)">
+      <div class="year-badge">3</div>
+      <h3>3rd Year</h3>
+      <p>CO3 · JavaScript Programming Essentials</p>
+      <div class="q-count">20 questions · 20 min</div>
+    </div>
+    <div class="year-card" onclick="startQuiz(4)">
+      <div class="year-badge">4</div>
+      <h3>4th Year</h3>
+      <p>CO4+CO5 · DOM, APIs & Advanced Deployment</p>
+      <div class="q-count">20 questions · 20 min</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ PAGE ══ -->
+<div id="quizPage" class="page">
+  <div class="quiz-topbar">
+    <div class="quiz-meta">
+      <div class="quiz-year-label" id="quizYearLabel">Year 1 — CO1</div>
+      <div class="quiz-co-label" id="quizCoLabel">Internet Fundamentals, HTML & CSS</div>
+    </div>
+    <div class="quiz-timer" id="quizTimer">⏱ 20:00</div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span id="progressText">Question 1 of 20</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="question-card" id="questionCard">
+    <div class="question-num" id="questionNum">QUESTION 1 / 20</div>
+    <div class="question-text" id="questionText">Loading question...</div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="quiz-actions">
+      <div class="quiz-actions-left">
+        <button class="btn-prev" id="prevBtn" onclick="prevQuestion()" disabled>← Previous</button>
+        <button class="btn-skip" id="skipBtn" onclick="skipQuestion()">Skip</button>
+      </div>
+      <div class="quiz-actions-right">
+        <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">✓ Submit Quiz</button>
+        <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTS PAGE ══ -->
+<div id="resultsPage" class="page">
+  <div class="results-wrap">
+    <div class="results-hero">
+      <div class="score-ring" id="scoreRing">
+        <svg width="160" height="160">
+          <circle cx="80" cy="80" r="70" fill="none" stroke="var(--surface2)" stroke-width="10"/>
+          <circle id="scoreCircle" cx="80" cy="80" r="70" fill="none" stroke="var(--accent)" stroke-width="10"
+            stroke-dasharray="439.82" stroke-dashoffset="439.82" stroke-linecap="round"
+            style="transition:stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)"/>
+        </svg>
+        <div class="score-inner">
+          <div class="score-pct" id="scorePct">0%</div>
+          <div class="score-label">SCORE</div>
+        </div>
+      </div>
+      <div class="grade-badge" id="gradeBadge">Grade A</div>
+      <h2 id="resultMessage">Excellent Work!</h2>
+      <p id="resultSub">You have completed the quiz.</p>
+    </div>
+
+    <div class="results-stats">
+      <div class="rs-card"><div class="rs-num total" id="rsTotal">20</div><div class="rs-lbl">TOTAL</div></div>
+      <div class="rs-card"><div class="rs-num correct" id="rsCorrect">0</div><div class="rs-lbl">CORRECT</div></div>
+      <div class="rs-card"><div class="rs-num wrong" id="rsWrong">0</div><div class="rs-lbl">WRONG</div></div>
+      <div class="rs-card"><div class="rs-num skip" id="rsSkip">0</div><div class="rs-lbl">SKIPPED</div></div>
+    </div>
+
+    <div class="review-title">📋 Detailed Review</div>
+    <div class="review-list" id="reviewList"></div>
+
+    <div class="results-actions">
+      <button class="btn-retake" onclick="retakeQuiz()">↺ Retake Quiz</button>
+      <button class="btn-home" onclick="goHome()">⌂ Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  QUESTION BANK
+// ══════════════════════════════════════
+const questionBank = {
+  1: [
+    { q:"What does HTTP stand for?", opts:["HyperText Transfer Protocol","High Transfer Text Protocol","HyperText Transmission Program","Hyper Transfer Technology Protocol"], ans:0 },
+    { q:"Which HTTP method is typically used to request data from a server?", opts:["POST","PUT","GET","DELETE"], ans:2 },
+    { q:"What is the standard port number for HTTPS?", opts:["80","8080","443","21"], ans:2 },
+    { q:"In a client-server architecture, which component sends requests?", opts:["Server","Database","Client","Router"], ans:2 },
+    { q:"What does DNS stand for?", opts:["Digital Network Service","Domain Name System","Data Node Server","Dynamic Network Setup"], ans:1 },
+    { q:"Which tag defines the root of an HTML document?", opts:["<body>","<head>","<html>","<root>"], ans:2 },
+    { q:"What does DOCTYPE declaration tell the browser?", opts:["The author of the page","The language used","The version of HTML being used","The title of the page"], ans:2 },
+    { q:"Which HTML element is used for the largest heading?", opts:["<h6>","<h1>","<heading>","<big>"], ans:1 },
+    { q:"Which attribute is used to provide an alternative text for an image?", opts:["title","src","alt","href"], ans:2 },
+    { q:"What does the <a> tag define?", opts:["An image","A table","A hyperlink","A paragraph"], ans:2 },
+    { q:"Which tag is used to create an unordered list?", opts:["<ol>","<li>","<list>","<ul>"], ans:3 },
+    { q:"Where in an HTML document is the correct place to refer to a CSS file?", opts:["At the end of <body>","In the <head> section","In the <footer>","Anywhere in the document"], ans:1 },
+    { q:"Which CSS property changes the text color of an element?", opts:["font-color","text-color","color","foreground"], ans:2 },
+    { q:"Which CSS selector targets elements by their class attribute?", opts:["#className",".className","*className","@className"], ans:1 },
+    { q:"What is the correct CSS syntax for making all <p> elements bold?", opts:["p {font-weight: bold;}","p {text-style: bold;}","<p style='font-size:bold'>","p.bold {}"], ans:0 },
+    { q:"Which property sets the space between an element's border and its content?", opts:["margin","spacing","border-spacing","padding"], ans:3 },
+    { q:"What does HTTPS provide that HTTP does not?", opts:["Faster loading","Encryption and security","Bigger files","Better fonts"], ans:1 },
+    { q:"Which HTML tag is used to define a paragraph?", opts:["<para>","<text>","<p>","<pg>"], ans:2 },
+    { q:"What is web hosting?", opts:["Designing websites","A service that makes websites accessible on the internet","Writing HTML code","Browsing the internet"], ans:1 },
+    { q:"Which CSS property adds space outside an element's border?", opts:["padding","border","spacing","margin"], ans:3 },
+    { q:"Which protocol is used to transfer files over the internet?", opts:["HTTP","SMTP","FTP","DNS"], ans:2 },
+    { q:"What does the 'src' attribute in <img> specify?", opts:["Image size","Image alternative text","Image source/path","Image border"], ans:2 },
+  ],
+  2: [
+    { q:"Which HTML element is used to create a form?", opts:["<input>","<form>","<fieldset>","<submit>"], ans:1 },
+    { q:"Which input type is used to create a checkbox?", opts:["<input type='check'>","<input type='tick'>","<input type='checkbox'>","<input type='box'>"], ans:2 },
+    { q:"What attribute makes a form field required?", opts:["mandatory","validate","required","must-fill"], ans:2 },
+    { q:"Which semantic HTML5 element represents the main navigation?", opts:["<menu>","<nav>","<navigation>","<header>"], ans:1 },
+    { q:"What is the purpose of the <article> tag?", opts:["Displays a list","Represents independent, self-contained content","Defines a page header","Creates a link"], ans:1 },
+    { q:"Which HTML tag is used to create a table row?", opts:["<td>","<table>","<th>","<tr>"], ans:3 },
+    { q:"Which attribute in <video> automatically starts the video?", opts:["start","play","autoplay","auto"], ans:2 },
+    { q:"What does ARIA stand for in web accessibility?", opts:["Advanced Rich Internet Applications","Accessible Rich Internet Applications","Automated Resource Integration API","Accessible Resource Internet Attributes"], ans:1 },
+    { q:"Which CSS layout module allows items to be arranged in rows and columns?", opts:["Flexbox","Float","CSS Grid","Inline-block"], ans:2 },
+    { q:"Which CSS property makes a flex container?", opts:["display: flex","flex: enable","layout: flex","flex-box: true"], ans:0 },
+    { q:"What does 'responsive design' mean?", opts:["Fast loading websites","Design that adapts to different screen sizes","Design using only CSS","Design without images"], ans:1 },
+    { q:"Which CSS rule is used for responsive breakpoints?", opts:["@keyframes","@media","@font-face","@import"], ans:1 },
+    { q:"Which CSS property defines a CSS custom property (variable)?", opts:["$var-name","--var-name","var-name","#var-name"], ans:1 },
+    { q:"How do you use a CSS custom property?", opts:["use(--color)","$(--color)","var(--color)","css(--color)"], ans:2 },
+    { q:"Which Bootstrap class makes a container full-width?", opts:["container","container-fluid","container-full","container-wide"], ans:1 },
+    { q:"What does the CSS 'transition' property do?", opts:["Animates on load","Applies smooth changes between CSS states","Rotates elements","Adds hover effects only"], ans:1 },
+    { q:"Which CSS property aligns flex items along the cross axis?", opts:["justify-content","align-self","flex-align","align-items"], ans:3 },
+    { q:"What is the purpose of the <label> element in forms?", opts:["Styles an input","Associates text with a form control","Validates input","Creates a submit button"], ans:1 },
+    { q:"Which input type allows selecting a date?", opts:["<input type='calendar'>","<input type='date'>","<input type='datetime'>","<input type='pick'>"], ans:1 },
+    { q:"What does SCSS extend over regular CSS?", opts:["Faster browser rendering","Variables, nesting, and mixins","Inline styles only","HTML integration"], ans:1 },
+    { q:"Which CSS property controls the order of flex items?", opts:["z-index","position","order","flex-order"], ans:2 },
+    { q:"What attribute connects a <label> to an <input>?", opts:["name","id with for","class","type"], ans:1 },
+  ],
+  3: [
+    { q:"Which keyword declares a variable in modern JavaScript (ES6+) that cannot be reassigned?", opts:["var","let","const","static"], ans:2 },
+    { q:"What is the output of: typeof null?", opts:["null","undefined","object","string"], ans:2 },
+    { q:"Which method removes the last element from an array?", opts:["shift()","pop()","remove()","delete()"], ans:1 },
+    { q:"What is an arrow function?", opts:["A function that returns arrows","A shorter syntax for writing functions using =>","A function that loops","A built-in browser function"], ans:1 },
+    { q:"What does a callback function mean?", opts:["A function called on errors","A function passed as an argument to another function","A function that calls the server","A recursive function"], ans:1 },
+    { q:"What is the result of: 0.1 + 0.2 === 0.3 in JavaScript?", opts:["true","false","undefined","error"], ans:1 },
+    { q:"Which method adds an element to the end of an array?", opts:["unshift()","push()","append()","add()"], ans:1 },
+    { q:"What does the spread operator (...) do?", opts:["Creates a loop","Spreads elements of an iterable","Declares a variable","Imports a module"], ans:1 },
+    { q:"What is hexadecimal number 0xFF in decimal?", opts:["25","255","128","512"], ans:1 },
+    { q:"Which loop executes at least once before checking the condition?", opts:["for","while","do...while","forEach"], ans:2 },
+    { q:"What does Object.keys() return?", opts:["An array of values","An array of key-value pairs","An array of property names","The object prototype"], ans:2 },
+    { q:"Which method creates a new array with only elements that pass a test?", opts:["map()","find()","filter()","reduce()"], ans:2 },
+    { q:"What does the 'this' keyword refer to inside a regular function?", opts:["The function itself","The global object (or undefined in strict mode)","The parent element","Nothing"], ans:1 },
+    { q:"What is prototype-based inheritance in JavaScript?", opts:["Classes inherit from interfaces","Objects inherit directly from other objects via prototype chain","Functions inherit from arrays","Variables inherit scope"], ans:1 },
+    { q:"Which of the following is NOT a falsy value in JavaScript?", opts:["0","''","[]","null"], ans:2 },
+    { q:"What does the map() method return?", opts:["The original array modified","A new array with each element transformed","Only truthy values","Undefined"], ans:1 },
+    { q:"What is a template literal?", opts:["An HTML template","A string enclosed in backticks supporting expressions","A CSS template","A predefined function"], ans:1 },
+    { q:"Which operator checks both value and type equality?", opts:["==","=","===","!="], ans:2 },
+    { q:"What does 2e3 evaluate to in JavaScript?", opts:["23","203","2000","200"], ans:2 },
+    { q:"What will Array.isArray([]) return?", opts:["false","null","true","undefined"], ans:2 },
+    { q:"Which method iterates over an array without returning a new array?", opts:["map()","filter()","forEach()","reduce()"], ans:2 },
+    { q:"What is the difference between let and var?", opts:["No difference","let is block-scoped; var is function-scoped","var is newer","let can't be reassigned"], ans:1 },
+  ],
+  4: [
+    { q:"Which method is used to select an HTML element by its ID?", opts:["querySelector()","getElement()","getElementById()","findById()"], ans:2 },
+    { q:"What does DOM stand for?", opts:["Document Object Model","Data Object Module","Digital Output Method","Document Oriented Markup"], ans:0 },
+    { q:"Which event fires when a user clicks an element?", opts:["onhover","onpress","onclick","onselect"], ans:2 },
+    { q:"What does localStorage.setItem('key','value') do?", opts:["Reads from local storage","Stores data that persists after browser close","Stores session-only data","Sends data to server"], ans:1 },
+    { q:"What is a JavaScript Promise?", opts:["A variable type","An object representing the eventual completion of an async operation","A type of loop","An HTML attribute"], ans:1 },
+    { q:"Which keyword is used to handle errors in JavaScript?", opts:["error","handle","catch","fix"], ans:2 },
+    { q:"What is the difference between sessionStorage and localStorage?", opts:["No difference","sessionStorage clears when the tab closes; localStorage persists","localStorage is faster","sessionStorage stores more data"], ans:1 },
+    { q:"Which method converts a JSON string to a JavaScript object?", opts:["JSON.parse()","JSON.stringify()","JSON.convert()","JSON.decode()"], ans:0 },
+    { q:"What does async/await do in JavaScript?", opts:["Runs code in a new thread","Makes asynchronous code look synchronous","Delays code execution","Cancels promises"], ans:1 },
+    { q:"What does CORS stand for?", opts:["Cross-Origin Resource Sharing","Common Object Request Service","Cross-Object Resource System","Content Origin Request Standard"], ans:0 },
+    { q:"Which method is used to make an HTTP request in modern JavaScript?", opts:["XMLHttpRequest only","axios only","fetch()","ajax()"], ans:2 },
+    { q:"What is the purpose of a meta viewport tag?", opts:["Sets page title","Improves SEO keywords","Controls layout on mobile devices","Loads CSS files"], ans:2 },
+    { q:"What does SEO stand for?", opts:["Single Engine Output","Search Engine Optimization","Secure Encoding Operations","Server Entry Options"], ans:1 },
+    { q:"Which ES6 feature allows importing specific functions from a module?", opts:["require()","import { fn } from 'module'","include()","use()"], ans:1 },
+    { q:"What is the purpose of try-catch blocks?", opts:["Optimizing loops","Handling runtime errors gracefully","Creating promises","Importing modules"], ans:1 },
+    { q:"Which HTML attribute improves SEO for page descriptions?", opts:['<meta name="author">','<meta name="description">','<meta name="title">','<meta charset="UTF-8">'], ans:1 },
+    { q:"What does event.preventDefault() do?", opts:["Stops event bubbling","Prevents the default browser action for an event","Removes an event listener","Triggers a new event"], ans:1 },
+    { q:"Which method attaches an event handler to an element?", opts:["attachEvent()","on()","addEventListener()","listenTo()"], ans:2 },
+    { q:"What happens when a Promise is rejected and not caught?", opts:["The script pauses","It is silently ignored","Unhandled promise rejection warning/error","The page reloads"], ans:2 },
+    { q:"What is the purpose of deploying a web project?", opts:["Testing locally","Making it available to users on the internet","Compiling JavaScript","Minifying CSS"], ans:1 },
+    { q:"Which method converts a JavaScript object to a JSON string?", opts:["JSON.parse()","JSON.encode()","JSON.stringify()","JSON.serialize()"], ans:2 },
+    { q:"What does innerHTML do?", opts:["Gets/sets the CSS of an element","Gets/sets the HTML content inside an element","Gets an element's ID","Changes an element's tag type"], ans:1 },
+  ]
+};
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentUser = null;
+let quizState   = {};
+let timerInterval = null;
+let registeredUsers = JSON.parse(localStorage.getItem('wq_users') || '[]');
+let quizHistory = JSON.parse(localStorage.getItem('wq_history') || '[]');
+
+// ══════════════════════════════════════
+//  PAGE NAVIGATION
+// ══════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════
+function handleLogin() {
+  const name  = document.getElementById('loginName').value.trim();
+  const roll  = document.getElementById('loginRoll').value.trim();
+  const year  = document.getElementById('loginYear').value;
+  let valid = true;
+
+  const clearErr = id => { document.getElementById(id).style.display='none'; };
+  const showErr  = (id,msg) => { const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; valid=false; };
+
+  clearErr('loginNameErr'); clearErr('loginRollErr'); clearErr('loginYearErr');
+  document.getElementById('loginName').classList.remove('error');
+  document.getElementById('loginRoll').classList.remove('error');
+
+  if(!name) { showErr('loginNameErr','Please enter your full name'); document.getElementById('loginName').classList.add('error'); }
+  if(!/^\d{10}$/.test(roll)) { showErr('loginRollErr','Roll number must be exactly 10 digits'); document.getElementById('loginRoll').classList.add('error'); }
+  if(!year) showErr('loginYearErr','Please select your academic year');
+
+  if(!valid) return;
+
+  // Check if roll number is registered
+  const registered = registeredUsers.find(u => u.roll === roll);
+  if(!registered) {
+    showErr('loginRollErr', 'Roll number not registered. Please register first.');
+    document.getElementById('loginRoll').classList.add('error');
+    return;
+  }
+
+  // Check if name matches registered name (case-insensitive)
+  if(registered.name.toLowerCase() !== name.toLowerCase()) {
+    showErr('loginNameErr', 'Name does not match registered account.');
+    document.getElementById('loginName').classList.add('error');
+    return;
+  }
+
+  currentUser = { name: registered.name, roll, year: parseInt(year) };
+  loadDashboard();
+  showToast('Welcome back, ' + registered.name.split(' ')[0] + '! 🎉');
+}
+
+function handleRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const roll  = document.getElementById('regRoll').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const dept  = document.getElementById('regDept').value;
+  let valid = true;
+
+  const clearErr = id => { document.getElementById(id).style.display='none'; };
+  const showErr  = (id,msg) => { const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; valid=false; };
+
+  clearErr('regNameErr'); clearErr('regRollErr'); clearErr('regEmailErr'); clearErr('regDeptErr');
+
+  if(!name) showErr('regNameErr','Please enter your full name');
+  if(!/^\d{10}$/.test(roll)) showErr('regRollErr','Roll number must be exactly 10 digits');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) showErr('regEmailErr','Please enter a valid email address');
+  if(!dept) showErr('regDeptErr','Please select your department');
+
+  if(!valid) return;
+
+  if(registeredUsers.find(u => u.roll === roll)) {
+    showErr('regRollErr','This roll number is already registered');
+    return;
+  }
+
+  registeredUsers.push({ name, roll, email, dept });
+  localStorage.setItem('wq_users', JSON.stringify(registeredUsers));
+  showToast('Account created successfully! Please login. ✅');
+  setTimeout(() => showPage('loginPage'), 1000);
+}
+
+function logout() {
+  currentUser = null;
+  clearInterval(timerInterval);
+  showPage('loginPage');
+  showToast('Logged out successfully');
+}
+
+// ══════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════
+function loadDashboard() {
+  document.getElementById('dashName').textContent  = currentUser.name;
+  document.getElementById('dashRoll').textContent  = currentUser.roll;
+  document.getElementById('dashAvatar').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('heroName').textContent  = currentUser.name.split(' ')[0];
+
+  const myHistory = quizHistory.filter(h => h.roll === currentUser.roll);
+  document.getElementById('statTaken').textContent = myHistory.length;
+
+  if(myHistory.length > 0) {
+    const best = Math.max(...myHistory.map(h => h.pct));
+    document.getElementById('statBest').textContent = best + '%';
+  } else {
+    document.getElementById('statBest').textContent = '—';
+  }
+
+  showPage('dashboardPage');
+}
+
+// ══════════════════════════════════════
+//  QUIZ ENGINE
+// ══════════════════════════════════════
+function startQuiz(year) {
+  const qs = [...questionBank[year]];
+  // Shuffle
+  for(let i = qs.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [qs[i], qs[j]] = [qs[j], qs[i]];
+  }
+
+  quizState = {
+    year,
+    questions: qs.slice(0, 20),
+    current: 0,
+    answers: new Array(20).fill(null),
+    timeLeft: 20 * 60,
+    started: Date.now()
+  };
+
+  const labels = ['','Internet Fundamentals, HTML & CSS','Forms, Semantic Tags & CSS Layouts','JavaScript Programming Essentials','DOM, APIs & Deployment'];
+  const co = ['','CO1','CO2','CO3','CO4+CO5'];
+  document.getElementById('quizYearLabel').textContent = `Year ${year} — ${co[year]}`;
+  document.getElementById('quizCoLabel').textContent   = labels[year];
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(tickTimer, 1000);
+
+  showPage('quizPage');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const { questions, current, answers } = quizState;
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('questionNum').textContent  = `QUESTION ${current+1} / ${total}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressText').textContent = `Question ${current+1} of ${total}`;
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progressPct').textContent  = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i);
+    grid.appendChild(btn);
+  });
+
+  const isFirst = current === 0;
+  const isLast  = current === total - 1;
+
+  const prevBtn   = document.getElementById('prevBtn');
+  const nextBtn   = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const skipBtn   = document.getElementById('skipBtn');
+
+  prevBtn.disabled            = isFirst;
+  nextBtn.style.display       = isLast ? 'none'        : 'inline-block';
+  skipBtn.style.display       = isLast ? 'none'        : 'inline-block';
+  submitBtn.style.display     = 'inline-block';
+
+  // re-animate card
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.3s ease both';
+}
+
+function selectOption(i) {
+  quizState.answers[quizState.current] = i;
+  document.querySelectorAll('.option-btn').forEach((btn,idx) => {
+    btn.classList.toggle('selected', idx === i);
+    const letter = btn.querySelector('.option-letter');
+    letter.style.background = idx === i ? 'var(--accent)' : '';
+    letter.style.color      = idx === i ? '#0a0e1a' : '';
+  });
+}
+
+function nextQuestion() {
+  if(quizState.current < quizState.questions.length - 1) {
+    quizState.current++;
+    renderQuestion();
+  }
+}
+
+function prevQuestion() {
+  if(quizState.current > 0) {
+    quizState.current--;
+    renderQuestion();
+  }
+}
+
+function skipQuestion() {
+  quizState.answers[quizState.current] = null;
+  if(quizState.current < quizState.questions.length - 1) {
+    quizState.current++;
+    renderQuestion();
+  }
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  showResults();
+}
+
+function tickTimer() {
+  quizState.timeLeft--;
+  const m = Math.floor(quizState.timeLeft / 60).toString().padStart(2,'0');
+  const s = (quizState.timeLeft % 60).toString().padStart(2,'0');
+  const el = document.getElementById('quizTimer');
+  el.textContent = `⏱ ${m}:${s}`;
+  if(quizState.timeLeft <= 60) el.classList.add('warning');
+  else el.classList.remove('warning');
+  if(quizState.timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+}
+
+// ══════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════
+function showResults() {
+  const { questions, answers, year } = quizState;
+  let correct = 0, wrong = 0, skipped = 0;
+
+  questions.forEach((q, i) => {
+    if(answers[i] === null) skipped++;
+    else if(answers[i] === q.ans) correct++;
+    else wrong++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  // Score ring
+  const circ = 439.82;
+  setTimeout(() => {
+    document.getElementById('scoreCircle').style.strokeDashoffset = circ - (circ * pct / 100);
+    const colors = { A: '#10b981', B: '#00d4ff', C: '#f59e0b', D: '#ef4444' };
+    const grade  = pct >= 75 ? 'A' : pct >= 50 ? 'B' : pct >= 35 ? 'C' : 'D';
+    document.getElementById('scoreCircle').style.stroke = colors[grade];
+    document.getElementById('scorePct').style.color = colors[grade];
+  }, 200);
+
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('rsTotal').textContent   = total;
+  document.getElementById('rsCorrect').textContent = correct;
+  document.getElementById('rsWrong').textContent   = wrong;
+  document.getElementById('rsSkip').textContent    = skipped;
+
+  const grade = pct >= 75 ? 'A' : pct >= 50 ? 'B' : pct >= 35 ? 'C' : 'D';
+  const msg   = { A:'Outstanding Performance! 🏆', B:'Good Job! Keep it up! 👍', C:'Fair Attempt. Review the topics 📚', D:'Needs Improvement. Keep studying! 💪' };
+  const sub   = `You answered ${correct} of ${total} questions correctly in Year ${year} quiz.`;
+  const gb = document.getElementById('gradeBadge');
+  gb.textContent = `Grade ${grade}`;
+  gb.className = `grade-badge grade-${grade}`;
+  document.getElementById('resultMessage').textContent = msg[grade];
+  document.getElementById('resultSub').textContent = sub;
+
+  // Save history
+  const record = { roll: currentUser.roll, year, pct, correct, wrong, skipped, date: new Date().toLocaleDateString() };
+  quizHistory.push(record);
+  localStorage.setItem('wq_history', JSON.stringify(quizHistory));
+
+  // Detailed review
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.ans;
+    const isSkipped = userAns === null;
+
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (isSkipped ? 'skipped-ans' : isCorrect ? 'correct-ans' : 'wrong-ans');
+
+    const statusIcon = isSkipped ? '⏭️' : isCorrect ? '✅' : '❌';
+    item.innerHTML = `
+      <div class="ri-header">
+        <div class="ri-status">${statusIcon}</div>
+        <div class="ri-q">Q${i+1}. ${q.q}</div>
+      </div>
+      <div class="ri-answers">
+        ${!isSkipped && !isCorrect ? `<div class="ri-answer selected-wrong">✗ Your answer: ${letters[userAns]}. ${q.opts[userAns]}</div>` : ''}
+        ${isSkipped ? `<div class="ri-answer selected-wrong" style="color:var(--accent3)">⏭ Skipped</div>` : ''}
+        <div class="ri-answer correct-answer">✓ Correct: ${letters[q.ans]}. ${q.opts[q.ans]}</div>
+      </div>`;
+
+    list.appendChild(item);
+  });
+
+  showPage('resultsPage');
+}
+
+function retakeQuiz() { startQuiz(quizState.year); }
+function goHome()    { loadDashboard(); }
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Pre-fill for demo
+document.getElementById('loginName').addEventListener('input', () => {
+  document.getElementById('loginName').classList.remove('error');
+  document.getElementById('loginNameErr').style.display = 'none';
+});
+document.getElementById('loginRoll').addEventListener('input', () => {
+  document.getElementById('loginRoll').classList.remove('error');
+  document.getElementById('loginRollErr').style.display = 'none';
+});
+</script>
+</body>
+</html>
